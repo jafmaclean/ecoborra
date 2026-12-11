@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu canasta · EcoBorra</title>
+  <meta name="claude:search" content="Canasta de compras de la tienda EcoBorra con cantidades, promoción y total. El pago está bloqueado porque es una demostración.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%238a5634'/><path d='M50 18c14 20 14 44 0 64c-14-20-14-44 0-64z' fill='%232f5c55'/></svg>">
+</head>
+<body>
+
+<header class="nav nav--solid">
+  <div class="wrap nav__in">
+    <a class="logo" href="index.html"><b>EcoBorra</b><small>Shampoo sólido</small></a>
+    <nav class="nav__links">
+      <a href="index.html#nosotros">Nosotros</a>
+      <a href="index.html#beneficios">Beneficios</a>
+      <a href="index.html#tienda">Tienda</a>
+      <a href="index.html#uso">Cómo usar</a>
+    </nav>
+    <div class="nav__right">
+      <a class="btn btn--ghost" href="index.html#tienda">Seguir comprando</a>
+      <span class="cart-btn" aria-label="Canasta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 11.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span data-cart-count hidden>0</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="cart-page" id="cart-page">
+  <div class="wrap">
+    <p class="kicker">Paso 1 de 2</p>
+    <h1 class="h2">Tu <em>canasta.</em></h1>
+    <div class="cart-grid">
+      <div class="panel"><ul class="lines" id="cart-lines"></ul></div>
+      <aside class="summary">
+        <h3>Resumen</h3>
+        <div id="cart-totals"></div>
+        <div class="ship">
+          <div class="ship__track"><div class="ship__bar" id="ship-bar"></div></div>
+          <small id="ship-note"></small>
+        </div>
+        <div class="pay-locked">
+          <button class="btn btn--full" data-checkout>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Proceder al pago
+          </button>
+        </div>
+        <p class="secure">Pago en línea no disponible por ahora.</p>
+        <p class="secure">Envío gratis desde $30.000 · Promo Original: 2 × $22.000 · 3 × $30.000</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- Pago bloqueado -->
+<div class="lock-scrim" data-close-lock>
+  <div class="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title" onclick="event.stopPropagation()">
+    <div class="lock__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h3 id="lock-title">Pago bloqueado</h3>
+    <p>Este sitio es una demostración del proyecto EcoBorra. El pago en línea está deshabilitado y no se procesará ningún cobro. Tu canasta queda guardada en este navegador.</p>
+    <button class="btn btn--full" data-close-lock>Entendido</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
