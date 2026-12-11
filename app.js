@@ -8,44 +8,18 @@ const PRODUCTS = {
   original: {
     id: 'original',
     name: 'EcoBorra Original',
-    tag: 'El clásico',
+    tag: 'Shampoo sólido detox',
     weight: '80 g',
     price: 12000,
-    desc: 'La barra redonda que dio origen a todo. Borra de café reutilizada y menta para cabello graso o con caspa.',
-    washes: '≈ 60 lavados',
+    desc: 'Shampoo sólido con extracto filtrado de borra de café reutilizada y menta, formulado para cabello graso o con caspa.',
     shapes: [{ id: 'round', label: 'Redonda' }],
-  },
-  grande: {
-    id: 'grande',
-    name: 'EcoBorra Grande',
-    tag: 'Más barra, más lavados',
-    weight: '120 g',
-    price: 16000,
-    desc: 'La misma fórmula detox en una barra rectangular más generosa. Ideal para compartir en casa o melenas largas.',
-    washes: '≈ 90 lavados',
-    shapes: [{ id: 'block', label: 'Bloque' }],
-  },
-  formas: {
-    id: 'formas',
-    name: 'EcoBorra Formas',
-    tag: 'Edición de autor',
-    weight: '70 g',
-    price: 13500,
-    desc: 'Barras moldeadas a mano en tres figuras. Perfectas para regalar, viajar o simplemente darte un gusto.',
-    washes: '≈ 50 lavados',
-    shapes: [
-      { id: 'hex', label: 'Panal' },
-      { id: 'heart', label: 'Corazón' },
-      { id: 'leaf', label: 'Hoja' },
-    ],
   },
 };
 
-/* Promo de feria (del PPT): Original 1 × $12.000 · 2 × $22.000 · 3 × $30.000 */
+/* Promo: 1 × $12.000 · 2 × $20.000 · 3 × $30.000
+   Desde 2 barras cualquier cantidad se arma con packs de 2 y 3 → $10.000 c/u */
 function originalPrice(qty) {
-  const packs3 = Math.floor(qty / 3);
-  const rest = qty % 3;
-  return packs3 * 30000 + (rest === 2 ? 22000 : rest * 12000);
+  return qty < 2 ? qty * 12000 : qty * 10000;
 }
 
 /* ---------- Generador de barras en SVG ---------- */
@@ -106,7 +80,11 @@ function barSVG(shape = 'round', { seed = 7, label = true } = {}) {
 const CART_KEY = 'ecoborra.cart.v1';
 let memCart = [];
 const Cart = {
-  get() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return memCart.map(i => ({ ...i })); } },
+  get() {
+    let items;
+    try { items = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { items = memCart.map(i => ({ ...i })); }
+    return items.filter(i => PRODUCTS[i.productId]);
+  },
   save(items) { memCart = items; try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {} renderCartUI(); },
   add(productId, shape, qty = 1) {
     const items = Cart.get();
@@ -149,7 +127,7 @@ function lineHTML(item, big = false) {
     <div class="line__img">${barSVG(item.shape, { seed: 3, label: false })}</div>
     <div class="line__info">
       <strong>${p.name}</strong>
-      <span>${shapeLabel(p, item.shape)} · ${p.weight}</span>
+      <span>Café y menta · ${p.weight}</span>
       <div class="qty">
         <button aria-label="Quitar uno" data-qty="${item.key}" data-d="-1">−</button>
         <output>${item.qty}</output>
@@ -167,7 +145,7 @@ function totalsHTML() {
   const t = Cart.totals();
   return `
     <div class="sum-row"><span>Subtotal</span><span>${CLP(t.regular)}</span></div>
-    ${t.discount ? `<div class="sum-row sum-row--promo"><span>Promo feria Original</span><span>−${CLP(t.discount)}</span></div>` : ''}
+    ${t.discount ? `<div class="sum-row sum-row--promo"><span>Descuento por pack</span><span>−${CLP(t.discount)}</span></div>` : ''}
     <div class="sum-row"><span>Envío</span><span>${t.shipping ? CLP(t.shipping) : 'Gratis'}</span></div>
     <div class="sum-row sum-row--total"><span>Total</span><span>${CLP(t.total)}</span></div>`;
 }
@@ -250,41 +228,45 @@ function mountStore() {
   const grid = document.querySelector('#store-grid');
   if (!grid) return;
 
-  grid.innerHTML = Object.values(PRODUCTS).map(p => `
-    <article class="card reveal" data-product="${p.id}">
-      <span class="card__tag">${p.tag}</span>
-      <div class="card__stage">${barSVG(p.shapes[0].id, { seed: 11 })}</div>
-      <h3>${p.name}</h3>
-      <p class="card__meta">${p.weight} · ${p.washes}</p>
-      <p class="card__desc">${p.desc}</p>
-      ${p.shapes.length > 1 ? `
-        <div class="shapes" role="radiogroup" aria-label="Figura">
-          ${p.shapes.map((s, i) => `<button role="radio" aria-checked="${i === 0}" class="shape ${i === 0 ? 'is-on' : ''}" data-shape="${s.id}">${s.label}</button>`).join('')}
-        </div>` : '<div class="shapes shapes--single"><span>Forma: ' + p.shapes[0].label + '</span></div>'}
-      <div class="card__buy">
-        <span class="price">${CLP(p.price)}</span>
-        <button class="btn" data-add="${p.id}">+ Agregar</button>
+  const p = PRODUCTS.original;
+  const packs = [1, 2, 3].map(n => ({ n, price: originalPrice(n), save: n * p.price - originalPrice(n) }));
+  let pick = 1;
+
+  grid.innerHTML = `
+    <article class="product reveal">
+      <div class="product__stage">${barSVG('round', { seed: 11 })}</div>
+      <div class="product__info">
+        <span class="card__tag">${p.tag}</span>
+        <h3>${p.name}</h3>
+        <p class="card__meta">${p.weight} · Borra de café y menta · Cabello graso o con caspa</p>
+        <p class="card__desc">${p.desc}</p>
+        <p class="packs__label">Elige tu pack (promo feria)</p>
+        <div class="packs" role="radiogroup" aria-label="Cantidad">
+          ${packs.map(k => `
+            <button role="radio" aria-checked="${k.n === 1}" class="pack ${k.n === 1 ? 'is-on' : ''}" data-pack="${k.n}">
+              <b>${k.n} ${k.n === 1 ? 'barra' : 'barras'}</b>
+              <span>${CLP(k.price)}</span>
+              <small>${k.save ? 'Ahorras ' + CLP(k.save) : 'Precio unitario'}</small>
+            </button>`).join('')}
+        </div>
+        <div class="card__buy">
+          <span class="price" id="pack-price">${CLP(p.price)}</span>
+          <button class="btn" data-add="original">Agregar a la canasta</button>
+        </div>
+        <p class="card__promo">Envío gratis desde $30.000</p>
       </div>
-      <p class="card__promo">${p.id === 'original' ? 'Promo feria: 2 × $22.000 · 3 × $30.000' : p.id === 'grande' ? '50% más producto que la Original' : 'Elige tu figura favorita'}</p>
-    </article>`).join('');
+    </article>`;
 
   grid.addEventListener('click', e => {
-    const s = e.target.closest('[data-shape]');
-    if (s) {
-      const card = s.closest('.card');
-      card.querySelectorAll('.shape').forEach(b => { b.classList.toggle('is-on', b === s); b.setAttribute('aria-checked', b === s); });
-      const stage = card.querySelector('.card__stage');
-      stage.classList.remove('pop'); void stage.offsetWidth;
-      stage.innerHTML = barSVG(s.dataset.shape, { seed: 11 });
-      stage.classList.add('pop');
+    const k = e.target.closest('[data-pack]');
+    if (k) {
+      pick = Number(k.dataset.pack);
+      grid.querySelectorAll('.pack').forEach(b => { b.classList.toggle('is-on', b === k); b.setAttribute('aria-checked', b === k); });
+      grid.querySelector('#pack-price').textContent = CLP(originalPrice(pick));
     }
-    const a = e.target.closest('[data-add]');
-    if (a) {
-      const card = a.closest('.card');
-      const p = PRODUCTS[a.dataset.add];
-      const shape = card.querySelector('.shape.is-on')?.dataset.shape || p.shapes[0].id;
-      Cart.add(p.id, shape, 1);
-      toast(`${p.name} (${shapeLabel(p, shape)}) se agregó a tu canasta`);
+    if (e.target.closest('[data-add]')) {
+      Cart.add('original', 'round', pick);
+      toast(`${pick} ${pick === 1 ? 'barra EcoBorra se agregó' : 'barras EcoBorra se agregaron'} a tu canasta`);
       document.querySelectorAll('.cart-btn').forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
     }
   });

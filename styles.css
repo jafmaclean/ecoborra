@@ -203,6 +203,43 @@ section { position: relative; }
 .card[data-product="formas"] .card__stage .bar-svg { width: 200px; }
 .card__promo { margin: 14px 0 0; font-size: 13px; color: var(--coffee); font-weight: 600; }
 
+/* Producto único */
+.product {
+  margin: 60px auto 0; max-width: 1040px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center;
+  background: rgba(255,255,255,.62); backdrop-filter: blur(8px); border-radius: 32px; padding: 40px 48px;
+}
+.product__stage {
+  aspect-ratio: 1; border-radius: 26px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 45%, #fff 0%, var(--sage-3) 70%);
+}
+.product__stage .bar-svg { width: 72%; animation: float 7s ease-in-out infinite; }
+.product h3 { margin: 16px 0 0; font-size: clamp(28px, 3vw, 38px); font-weight: 600; color: var(--teal); letter-spacing: -.02em; }
+.product .card__desc { flex: none; }
+.packs__label { margin: 0 0 10px; font-weight: 600; color: var(--teal); font-size: 15px; }
+.packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
+.pack {
+  display: grid; gap: 2px; text-align: left; padding: 14px 14px 12px; border-radius: 16px;
+  background: #fff; border: 1.5px solid rgba(47,92,85,.18); color: var(--teal); transition: .2s;
+}
+.pack:hover { border-color: var(--teal); }
+.pack b { font-size: 15px; }
+.pack span { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.pack small { font-size: 12.5px; color: var(--coffee); font-weight: 600; }
+.pack.is-on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pack.is-on small { color: #d9e4c8; }
+.pack:focus-visible, .btn:focus-visible { outline: 3px solid var(--coffee); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .product { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  .product__stage { aspect-ratio: 4 / 3; }
+  .product__stage .bar-svg { width: 55%; }
+}
+@media (max-width: 420px) {
+  .pack { padding: 12px 10px; }
+  .pack span { font-size: 17px; }
+  .card__buy { flex-wrap: wrap; }
+  .card__buy .btn { flex: 1; }
+}
+
 .compare { margin-top: 70px; background: rgba(255,255,255,.5); border-radius: 28px; padding: 18px 34px; overflow-x: auto; }
 .compare table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .compare th, .compare td { text-align: left; padding: 18px 10px; border-bottom: 1px solid rgba(47,92,85,.12); }

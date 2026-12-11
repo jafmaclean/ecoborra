@@ -2,21 +2,17 @@
 
 Sitio estático (HTML + CSS + JS, sin dependencias) para el shampoo sólido **EcoBorra**, hecho con borra de café reutilizada y menta.
 
-- `index.html`: portada, historia, beneficios, tienda con 3 variantes (Original 80 g, Grande 120 g, Formas 70 g) y cómo usar.
-- `canasta.html`: canasta con cantidades, promo de feria y envío. El botón **Proceder al pago está bloqueado** (demo).
+- `index.html`: portada, historia, beneficios, tienda de la barra EcoBorra 80 g y cómo usarla.
+- `canasta.html`: canasta con cantidades, descuento por pack y envío. El botón **Proceder al pago está bloqueado** (demo).
 - La canasta se guarda en `localStorage`.
 
 ## Precios (CLP)
-| Producto | Precio |
+| Pack | Precio |
 |---|---|
-| Original 80 g | $12.000 (2 × $22.000 · 3 × $30.000) |
-| Grande 120 g | $16.000 |
-| Formas 70 g (panal, corazón, hoja) | $13.500 |
+| 1 barra 80 g | $12.000 |
+| 2 barras | $20.000 |
+| 3 barras | $30.000 |
 
-Envío $3.500, gratis desde $30.000.
+Desde 2 barras cada una sale a $10.000. Envío $3.500, gratis desde $30.000.
 
-## Publicar en GitHub Pages
-1. Crea un repositorio nuevo en GitHub (por ejemplo `ecoborra`).
-2. Sube el contenido de esta carpeta a la rama `main`.
-3. En **Settings → Pages**, elige *Deploy from a branch*, rama `main`, carpeta `/ (root)`.
-4. El sitio quedará en `https://TU-USUARIO.github.io/ecoborra/`.
+Sitio publicado: https://jafmaclean.github.io/ecoborra/
