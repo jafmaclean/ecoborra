@@ -25,6 +25,7 @@
       <a href="#uso">Cómo usar</a>
       <a href="#contacto">Contacto</a>
     </nav>
+    <button class="burger" aria-label="Abrir menú" aria-expanded="false" onclick="const o=document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',o)"><span></span><span></span></button>
     <div class="nav__right">
       <a class="btn" href="#tienda">Comprar EcoBorra</a>
       <a class="cart-btn" href="canasta.html" data-open-cart aria-label="Abrir canasta">
@@ -139,11 +140,11 @@
         <table>
           <thead><tr><th></th><th>Original</th><th>Grande</th><th>Formas</th></tr></thead>
           <tbody>
-            <tr><td>Peso</td><td>80 g</td><td>120 g</td><td>70 g</td></tr>
-            <tr><td>Rendimiento</td><td>≈ 60 lavados</td><td>≈ 90 lavados</td><td>≈ 50 lavados</td></tr>
-            <tr><td>Forma</td><td>Redonda</td><td>Bloque rectangular</td><td>Panal, corazón u hoja</td></tr>
-            <tr><td>Ideal para</td><td>Uso diario</td><td>Familias y cabello largo</td><td>Regalo y viajes</td></tr>
-            <tr><td>Precio</td><td>$12.000</td><td>$16.000</td><td>$13.500</td></tr>
+            <tr><td>Peso</td><td data-l="Original">80 g</td><td data-l="Grande">120 g</td><td data-l="Formas">70 g</td></tr>
+            <tr><td>Rendimiento</td><td data-l="Original">≈ 60 lavados</td><td data-l="Grande">≈ 90 lavados</td><td data-l="Formas">≈ 50 lavados</td></tr>
+            <tr><td>Forma</td><td data-l="Original">Redonda</td><td data-l="Grande">Bloque rectangular</td><td data-l="Formas">Panal, corazón u hoja</td></tr>
+            <tr><td>Ideal para</td><td data-l="Original">Uso diario</td><td data-l="Grande">Familias y cabello largo</td><td data-l="Formas">Regalo y viajes</td></tr>
+            <tr><td>Precio</td><td data-l="Original">$12.000</td><td data-l="Grande">$16.000</td><td data-l="Formas">$13.500</td></tr>
           </tbody>
         </table>
       </div>

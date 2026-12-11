@@ -220,6 +220,10 @@ function closeDrawer() { document.body.classList.remove('drawer-open'); }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-open-cart]')) { e.preventDefault(); openDrawer(); }
   if (e.target.closest('[data-close-cart]')) closeDrawer();
+  if (e.target.closest('.nav__links a')) {
+    document.body.classList.remove('menu-open');
+    document.querySelector('.burger')?.setAttribute('aria-expanded', 'false');
+  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeLock(); } });
 
