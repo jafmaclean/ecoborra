@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tu canasta · EcoBorra</title>
-  <meta name="claude:search" content="Canasta de compras de la tienda EcoBorra con cantidades, promoción y total. El pago está bloqueado porque es una demostración.">
+  <meta name="claude:search" content="Canasta de compras de la tienda EcoBorra con cantidad y total. El pago está bloqueado porque es una demostración.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,10 +42,6 @@
       <aside class="summary">
         <h3>Resumen</h3>
         <div id="cart-totals"></div>
-        <div class="ship">
-          <div class="ship__track"><div class="ship__bar" id="ship-bar"></div></div>
-          <small id="ship-note"></small>
-        </div>
         <div class="pay-locked">
           <button class="btn btn--full" data-checkout>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -53,7 +49,7 @@
           </button>
         </div>
         <p class="secure">Pago en línea no disponible por ahora.</p>
-        <p class="secure">Envío gratis desde $30.000 · Promo: 2 × $20.000 · 3 × $30.000</p>
+        <p class="secure">EcoBorra 80 g · $12.000 c/u · 2 barras por $20.000</p>
       </aside>
     </div>
   </div>
@@ -61,7 +57,7 @@
 
 <!-- Pago bloqueado -->
 <div class="lock-scrim" data-close-lock>
-  <div class="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title" onclick="event.stopPropagation()">
+  <div class="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
     <div class="lock__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
     <h3 id="lock-title">Pago bloqueado</h3>
     <p>Este sitio es una demostración del proyecto EcoBorra. El pago en línea está deshabilitado y no se procesará ningún cobro. Tu canasta queda guardada en este navegador.</p>

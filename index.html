@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EcoBorra · Shampoo sólido de borra de café y menta</title>
-  <meta name="claude:search" content="Tienda en línea de EcoBorra, un shampoo sólido hecho con borra de café reutilizada y menta. Presenta la barra de 80 g con packs de 1, 2 y 3 unidades, sus beneficios y cómo usarla, con una canasta de compras. Estilo de landing de producto en verde salvia, tipo tienda e-commerce.">
-
+  <meta name="claude:search" content="Tienda en línea de EcoBorra, un único shampoo sólido de 80 g hecho con borra de café reutilizada y menta, a $12.000. Página de producto animada en verde salvia, con transiciones al hacer scroll, beneficios, cómo usarla y canasta de compras.">
   <meta name="description" content="EcoBorra: shampoo sólido detox de 80 g hecho con borra de café reutilizada y menta, para cabello graso o con caspa.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +13,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%238a5634'/><path d='M50 18c14 20 14 44 0 64c-14-20-14-44 0-64z' fill='%232f5c55'/></svg>">
 </head>
 <body>
+
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="nav">
   <div class="wrap nav__in">
@@ -25,9 +26,9 @@
       <a href="#uso">Cómo usar</a>
       <a href="#contacto">Contacto</a>
     </nav>
-    <button class="burger" aria-label="Abrir menú" aria-expanded="false" onclick="const o=document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',o)"><span></span><span></span></button>
+    <button class="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
     <div class="nav__right">
-      <a class="btn" href="#tienda">Comprar EcoBorra</a>
+      <a class="btn magnetic" href="#tienda">Comprar EcoBorra</a>
       <a class="cart-btn" href="canasta.html" data-open-cart aria-label="Abrir canasta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 11.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span data-cart-count hidden>0</span>
@@ -39,47 +40,55 @@
 <main>
   <!-- HERO -->
   <section class="hero" id="inicio">
+    <canvas class="grounds" aria-hidden="true"></canvas>
     <div class="wrap hero__in">
-      <div>
+      <div class="hero__copy">
         <p class="eyebrow reveal">Borra de café · Menta · 80 g</p>
-        <h1 class="reveal d1">Café que vuelve <em>a la vida</em> en tu cabello</h1>
+        <h1 data-split>Café que vuelve <em>a la vida</em> en tu cabello</h1>
         <p class="hero__lead reveal d2">Un shampoo sólido detox para cabello graso o con caspa, hecho con borra de café rescatada de cafeterías locales.</p>
-        <p class="hero__price reveal d2">Una barra perfecta desde solo <b>$12.000</b></p>
+        <p class="hero__price reveal d2">Una barra de 80 g por <b>$12.000</b></p>
         <div class="hero__ctas reveal d3">
-          <a class="btn" href="#tienda">Comprar ahora</a>
-          <a class="btn btn--ghost" href="#nosotros">Conocer más</a>
+          <a class="btn magnetic" href="#tienda">Comprar ahora</a>
+          <a class="btn btn--ghost magnetic" href="#nosotros">Conocer más</a>
         </div>
         <div class="socials reveal d3">
           <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
           <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.4.2-.5.5-.5Z"/></svg></a>
           <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.4 2.4 1.9 3.8 4 4v3.2c-1.5 0-2.8-.4-4-1.2V15a6 6 0 1 1-6-6v3.3a2.8 2.8 0 1 0 2.8 2.8V3H16Z"/></svg></a>
-          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.3.4-2.5.4-3.8s-.1-2.5-.4-3.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
         </div>
       </div>
       <div class="hero__visual" aria-hidden="true">
-        <div class="hero__plinth"></div>
+        <div class="orbit"><span></span></div>
+        <div class="tilt">
+          <div class="hero__bar" data-bar></div>
+        </div>
         <img class="hero__leaf" src="assets/menta.png" alt="">
-        <div class="hero__bar hero__bar--b" data-bar="round" data-seed="4"></div>
-        <div class="hero__bar hero__bar--c" data-bar="round" data-seed="9"></div>
-        <div class="hero__bar hero__bar--a" data-bar="round" data-seed="2"></div>
         <img class="hero__beans" src="assets/granos.png" alt="">
       </div>
     </div>
     <div class="scroll-hint"><span></span></div>
   </section>
 
-  <!-- STATEMENT -->
+  <!-- MARQUESINA -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Borra de café reutilizada</span><span>✦</span><span>Menta fresca</span><span>✦</span><span>Sin plástico</span><span>✦</span><span>Cabello graso</span><span>✦</span><span>Hecho en Talca</span><span>✦</span>
+      <span>Borra de café reutilizada</span><span>✦</span><span>Menta fresca</span><span>✦</span><span>Sin plástico</span><span>✦</span><span>Cabello graso</span><span>✦</span><span>Hecho en Talca</span><span>✦</span>
+    </div>
+  </div>
+
+  <!-- STATEMENT: las palabras se encienden al hacer scroll -->
   <section class="statement" id="nosotros">
     <div class="wrap">
-      <p class="reveal">Cada día las cafeterías botan kilos de <span class="cof">borra de café</span>. Nosotras la <span class="hl">rescatamos</span>, la acondicionamos y la convertimos en un shampoo <span class="hl">sin plástico</span> para tu cabello.</p>
+      <p data-words>Cada día las cafeterías botan kilos de borra de café. Nosotras la rescatamos, la acondicionamos y la convertimos en un shampoo sin plástico para tu cabello.</p>
     </div>
   </section>
 
   <!-- PROCESO -->
-  <section class="section section--cream" style="padding-top:40px">
+  <section class="section section--cream process-wrap">
     <div class="wrap">
       <p class="kicker reveal">Economía circular</p>
-      <h2 class="h2 reveal">De la taza <em>a la ducha.</em></h2>
+      <h2 class="h2" data-split>De la taza <em>a la ducha.</em></h2>
       <div class="process">
         <article class="step reveal">
           <div class="step__n">01</div>
@@ -100,29 +109,29 @@
           <img src="assets/menta.png" alt="">
         </article>
       </div>
-      <div class="stats">
-        <div class="stat reveal"><b>80 g</b><span>Formato sólido que reemplaza una botella plástica</span></div>
-        <div class="stat reveal d1"><b>0</b><span>Envases de plástico en el producto</span></div>
-        <div class="stat reveal d2"><b>100%</b><span>Borra de café recuperada de cafeterías locales</span></div>
-        <div class="stat reveal d3"><b>2</b><span>Cafeterías aliadas en Talca proveen la materia prima</span></div>
-      </div>
     </div>
   </section>
 
-  <!-- BENEFICIOS -->
-  <section class="section section--teal" id="beneficios">
-    <div class="wrap benefits">
-      <div>
-        <p class="kicker reveal">Especial cabello graso</p>
-        <h2 class="h2 reveal">Detox para tu cuero cabelludo. <em>Frescura que se siente.</em></h2>
-        <div class="benefit-list">
-          <div class="benefit reveal"><i>☕</i><div><h4>Exfolia suavemente</h4><p>Las partículas de borra limpian el cuero cabelludo sin agredirlo.</p></div></div>
-          <div class="benefit reveal d1"><i>💧</i><div><h4>Controla el exceso de grasa</h4><p>Ayuda a equilibrar el cuero cabelludo y aporta sensación de limpieza.</p></div></div>
-          <div class="benefit reveal d2"><i>🌿</i><div><h4>Frescura de menta</h4><p>Ingredientes naturales que refrescan desde el primer lavado.</p></div></div>
-          <div class="benefit reveal d3"><i>♻️</i><div><h4>Sin plástico</h4><p>Formato sólido, práctico, biodegradable y fácil de llevar.</p></div></div>
+  <!-- SCROLLY: la barra gira mientras cambian los beneficios -->
+  <section class="scrolly" id="beneficios">
+    <div class="scrolly__pin">
+      <div class="scrolly__bg"></div>
+      <div class="wrap scrolly__in">
+        <div class="scrolly__texts">
+          <p class="kicker">Especial cabello graso</p>
+          <div class="scrolly__slides">
+            <div class="slide is-on"><h2>Exfolia <em>suavemente.</em></h2><p>Las partículas de borra limpian el cuero cabelludo sin agredirlo.</p></div>
+            <div class="slide"><h2>Controla <em>la grasa.</em></h2><p>Ayuda a equilibrar el cuero cabelludo y deja una sensación de limpieza.</p></div>
+            <div class="slide"><h2>Frescura <em>de menta.</em></h2><p>Ingredientes naturales que refrescan desde el primer lavado.</p></div>
+            <div class="slide"><h2>Cero <em>plástico.</em></h2><p>Formato sólido de 80 g, práctico y fácil de llevar.</p></div>
+          </div>
+          <div class="dots"><i class="is-on"></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="scrolly__stage">
+          <div class="scrolly__ring"></div>
+          <div class="scrolly__bar" data-bar></div>
         </div>
       </div>
-      <div class="benefits__img reveal d1"><img src="assets/beneficios.png" alt="Barra EcoBorra junto a granos de café y menta con sus beneficios" loading="lazy"></div>
     </div>
   </section>
 
@@ -131,8 +140,7 @@
     <div class="wrap">
       <div class="center">
         <p class="kicker reveal">Tienda</p>
-        <h2 class="h2 reveal">Tu <em>EcoBorra.</em></h2>
-        <p class="lead reveal">Una barra de 80 g de café y menta. Llévate más y paga menos.</p>
+        <h2 class="h2" data-split>Tu <em>EcoBorra.</em></h2>
       </div>
       <div id="store-grid"></div>
     </div>
@@ -143,12 +151,12 @@
     <div class="wrap">
       <div class="center">
         <p class="kicker reveal">Pequeños cuidados, gran impacto</p>
-        <h2 class="h2 reveal">Úsala bien. <em>Que dure más.</em></h2>
-        <p class="lead reveal">Humedece, masajea y enjuaga. Después déjala secar en una jabonera con drenaje, lejos del sol.</p>
+        <h2 class="h2" data-split>Úsala bien. <em>Que dure más.</em></h2>
+        <p class="lead reveal">Úsala aproximadamente una vez a la semana, según qué tan graso sea tu cabello. Humedece, masajea y enjuaga; después déjala secar en una jabonera con drenaje, lejos del sol.</p>
       </div>
       <div class="howto">
-        <figure class="reveal"><img src="assets/como-usar.png" alt="Cómo usar EcoBorra en 3 pasos" loading="lazy"></figure>
-        <figure class="reveal d1"><img src="assets/como-guardar.png" alt="Cómo guardar tu shampoo sólido" loading="lazy"></figure>
+        <figure class="reveal float-card"><img src="assets/como-usar.png" alt="Cómo usar EcoBorra en 3 pasos" loading="lazy"></figure>
+        <figure class="reveal d1 float-card"><img src="assets/como-guardar.png" alt="Cómo guardar tu shampoo sólido" loading="lazy"></figure>
       </div>
     </div>
   </section>
@@ -156,10 +164,10 @@
   <!-- EQUIPO -->
   <section class="section" id="contacto">
     <div class="wrap team">
-      <div class="team__img reveal"><img src="assets/feria.png" alt="Stand de EcoBorra en una feria" loading="lazy"></div>
+      <div class="team__img reveal float-card"><img src="assets/feria.png" alt="Stand de EcoBorra en una feria" loading="lazy"></div>
       <div>
         <p class="kicker reveal">Proyecto de especialidad</p>
-        <h2 class="h2 reveal">Hecho en <em>Talca.</em></h2>
+        <h2 class="h2" data-split>Hecho en <em>Talca.</em></h2>
         <p class="lead reveal">EcoBorra nace en la carrera de Técnico en Peluquería, Escuela de Estética Integral, AIEP sede Talca.</p>
         <ul class="reveal d1">
           <li><span>Integrante</span><b>Pabla Valdebenito</b></li>
@@ -179,10 +187,10 @@
         <a class="logo" href="#inicio"><b>EcoBorra</b><small>Shampoo sólido</small></a>
         <p style="max-width:340px;line-height:1.6;margin-top:18px">Transformamos la borra de café en cuidado capilar, reduciendo residuos y promoviendo el reciclaje.</p>
       </div>
-      <div><h5>Tienda</h5><a href="#tienda">EcoBorra 80 g</a><a href="#tienda">Packs 2 y 3 barras</a><a href="canasta.html">Canasta</a></div>
+      <div><h5>Tienda</h5><a href="#tienda">EcoBorra 80 g</a><a href="canasta.html">Canasta</a></div>
       <div><h5>EcoBorra</h5><a href="#nosotros">Nosotros</a><a href="#beneficios">Beneficios</a><a href="#uso">Cómo usar</a></div>
     </div>
-    <div class="footer__legal"><span>© 2026 EcoBorra · Proyecto académico AIEP Talca</span><span>Precios en pesos chilenos (CLP), IVA incluido</span></div>
+    <div class="footer__legal"><span>© 2026 EcoBorra · Proyecto académico AIEP Talca</span><span>Precios en pesos chilenos (CLP)</span></div>
   </div>
 </footer>
 

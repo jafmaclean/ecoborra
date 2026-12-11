@@ -1,259 +1,180 @@
 /* =========================================================
-   EcoBorra — catálogo, barras SVG y canasta (localStorage)
+   EcoBorra — un solo producto, canasta y animaciones
    ========================================================= */
-
+{
 const CLP = n => '$' + Math.round(n).toLocaleString('es-CL');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const PRODUCTS = {
-  original: {
-    id: 'original',
-    name: 'EcoBorra Original',
-    tag: 'Shampoo sólido detox',
-    weight: '80 g',
-    price: 12000,
-    desc: 'Shampoo sólido con extracto filtrado de borra de café reutilizada y menta, formulado para cabello graso o con caspa.',
-    shapes: [{ id: 'round', label: 'Redonda' }],
-  },
+const PRODUCT = {
+  id: 'original',
+  name: 'EcoBorra',
+  weight: '80 g',
+  price: 12000,
+  desc: 'Shampoo sólido con extracto filtrado de borra de café reutilizada y menta, formulado para cabello graso o con caspa.',
 };
 
-/* Promo: 1 × $12.000 · 2 × $20.000 · 3 × $30.000
-   Desde 2 barras cualquier cantidad se arma con packs de 2 y 3 → $10.000 c/u */
-function originalPrice(qty) {
-  return qty < 2 ? qty * 12000 : qty * 10000;
-}
+/* Precio: $12.000 c/u · opción 2 barras por $20.000 */
+const priceFor = qty => Math.floor(qty / 2) * 20000 + (qty % 2) * 12000;
 
-/* ---------- Generador de barras en SVG ---------- */
-function seeded(seed) {
-  let s = seed;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
-
-const SHAPE_PATHS = {
-  round: 'M100 30 a70 70 0 1 0 0.01 0 Z',
-  block: 'M38 48 h124 a18 18 0 0 1 18 18 v68 a18 18 0 0 1 -18 18 h-124 a18 18 0 0 1 -18 -18 v-68 a18 18 0 0 1 18 -18 Z',
-  hex: 'M100 28 L162 64 L162 136 L100 172 L38 136 L38 64 Z',
-  heart: 'M100 168 C40 128 24 96 34 70 C44 42 82 38 100 66 C118 38 156 42 166 70 C176 96 160 128 100 168 Z',
-  leaf: 'M100 24 C150 50 168 110 100 176 C32 110 50 50 100 24 Z',
-};
-
-function barSVG(shape = 'round', { seed = 7, label = true } = {}) {
-  const rnd = seeded(seed * 97 + shape.length * 13);
-  const path = SHAPE_PATHS[shape] || SHAPE_PATHS.round;
-  const uid = shape + seed + Math.floor(rnd() * 1e6);
+/* ---------- Barra redonda en SVG ---------- */
+function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+let uidN = 0;
+function barSVG({ seed = 7, label = true } = {}) {
+  const rnd = seeded(seed * 97 + 13);
+  const path = 'M100 30 a70 70 0 1 0 0.01 0 Z';
+  const uid = 'b' + (uidN++);
   let specks = '';
   for (let i = 0; i < 120; i++) {
-    const x = 20 + rnd() * 160, y = 20 + rnd() * 160, r = 0.6 + rnd() * 2.2;
+    const x = 30 + rnd() * 140, y = 30 + rnd() * 140, r = 0.6 + rnd() * 2.2;
     const c = rnd() > 0.35 ? '#3d2415' : '#c99a6b';
     specks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" opacity="${(0.35 + rnd() * 0.5).toFixed(2)}"/>`;
   }
-  const leafMark = shape === 'leaf'
-    ? '<path d="M100 52 C102 90 102 130 100 160" stroke="#6b4329" stroke-width="2" fill="none" opacity=".5"/>'
-    : '';
-  const text = label && shape !== 'leaf' && shape !== 'heart'
-    ? `<text x="100" y="${shape === 'block' ? 106 : 104}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="${shape === 'block' ? 22 : shape === 'hex' ? 16 : 18}" font-style="italic" fill="#2b170c" opacity=".55">EcoBorra</text>`
-    : '';
+  const text = label ? '<text x="100" y="106" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="19" font-style="italic" fill="#2b170c" opacity=".55">EcoBorra</text>' : '';
   return `
   <svg viewBox="0 0 200 215" class="bar-svg" aria-hidden="true">
     <defs>
       <radialGradient id="g${uid}" cx="38%" cy="32%" r="80%">
-        <stop offset="0" stop-color="#b98458"/>
-        <stop offset=".55" stop-color="#8a5634"/>
-        <stop offset="1" stop-color="#5a341d"/>
+        <stop offset="0" stop-color="#b98458"/><stop offset=".55" stop-color="#8a5634"/><stop offset="1" stop-color="#5a341d"/>
       </radialGradient>
       <clipPath id="c${uid}"><path d="${path}"/></clipPath>
-      <filter id="s${uid}" x="-30%" y="-30%" width="160%" height="170%">
-        <feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#1d3a33" flood-opacity=".28"/>
-      </filter>
     </defs>
-    <g filter="url(#s${uid})">
-      <path d="${path}" transform="translate(0 14)" fill="#4a2b17"/>
-      <path d="${path}" transform="translate(0 7)" fill="#5e3720"/>
-      <path d="${path}" fill="url(#g${uid})"/>
-      <g clip-path="url(#c${uid})">${specks}${leafMark}</g>
-      <path d="${path}" fill="none" stroke="#e8c39b" stroke-opacity=".35" stroke-width="2"/>
-      ${text}
-    </g>
+    <path d="${path}" transform="translate(0 14)" fill="#4a2b17"/>
+    <path d="${path}" transform="translate(0 7)" fill="#5e3720"/>
+    <path d="${path}" fill="url(#g${uid})"/>
+    <g clip-path="url(#c${uid})">${specks}</g>
+    <path d="${path}" fill="none" stroke="#e8c39b" stroke-opacity=".35" stroke-width="2"/>
+    ${text}
   </svg>`;
 }
 
 /* ---------- Canasta ---------- */
 const CART_KEY = 'ecoborra.cart.v1';
-let memCart = [];
+let memQty = 0;
 const Cart = {
-  get() {
-    let items;
-    try { items = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { items = memCart.map(i => ({ ...i })); }
-    return items.filter(i => PRODUCTS[i.productId]);
+  qty() {
+    try {
+      const items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      return items.filter(i => i.productId === 'original').reduce((a, i) => a + i.qty, 0);
+    } catch { return memQty; }
   },
-  save(items) { memCart = items; try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {} renderCartUI(); },
-  add(productId, shape, qty = 1) {
-    const items = Cart.get();
-    const key = productId + ':' + shape;
-    const found = items.find(i => i.key === key);
-    if (found) found.qty = Math.min(found.qty + qty, 20);
-    else items.push({ key, productId, shape, qty });
-    Cart.save(items);
+  set(q) {
+    memQty = Math.max(0, Math.min(q, 20));
+    const items = memQty ? [{ key: 'original:round', productId: 'original', shape: 'round', qty: memQty }] : [];
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {}
+    renderCartUI();
   },
-  setQty(key, qty) {
-    let items = Cart.get();
-    if (qty <= 0) items = items.filter(i => i.key !== key);
-    else items.forEach(i => { if (i.key === key) i.qty = Math.min(qty, 20); });
-    Cart.save(items);
-  },
-  count() { return Cart.get().reduce((a, i) => a + i.qty, 0); },
-  totals() {
-    const items = Cart.get();
-    let regular = 0;
-    let originalQty = 0;
-    items.forEach(i => {
-      regular += PRODUCTS[i.productId].price * i.qty;
-      if (i.productId === 'original') originalQty += i.qty;
-    });
-    const discount = originalQty * 12000 - originalPrice(originalQty);
-    const subtotal = regular - discount;
-    const shipping = subtotal === 0 ? 0 : subtotal >= 30000 ? 0 : 3500;
-    return { regular, discount, subtotal, shipping, total: subtotal + shipping };
-  },
+  add(n) { Cart.set(Cart.qty() + n); },
 };
 
-function shapeLabel(p, shapeId) {
-  return (p.shapes.find(s => s.id === shapeId) || p.shapes[0]).label;
-}
-
-function lineHTML(item, big = false) {
-  const p = PRODUCTS[item.productId];
+function lineHTML(qty, big = false) {
   return `
   <li class="line ${big ? 'line--big' : ''}">
-    <div class="line__img">${barSVG(item.shape, { seed: 3, label: false })}</div>
+    <div class="line__img">${barSVG({ seed: 3, label: false })}</div>
     <div class="line__info">
-      <strong>${p.name}</strong>
-      <span>Café y menta · ${p.weight}</span>
+      <strong>${PRODUCT.name}</strong>
+      <span>Café y menta · ${PRODUCT.weight}</span>
       <div class="qty">
-        <button aria-label="Quitar uno" data-qty="${item.key}" data-d="-1">−</button>
-        <output>${item.qty}</output>
-        <button aria-label="Agregar uno" data-qty="${item.key}" data-d="1">+</button>
+        <button aria-label="Quitar uno" data-d="-1">−</button>
+        <output>${qty}</output>
+        <button aria-label="Agregar uno" data-d="1">+</button>
       </div>
     </div>
     <div class="line__price">
-      ${CLP(p.price * item.qty)}
-      <button class="link-btn" data-remove="${item.key}">Eliminar</button>
+      ${CLP(priceFor(qty))}
+      <button class="link-btn" data-remove>Eliminar</button>
     </div>
   </li>`;
 }
 
-function totalsHTML() {
-  const t = Cart.totals();
+function totalsHTML(qty) {
+  const regular = qty * PRODUCT.price, total = priceFor(qty), off = regular - total;
   return `
-    <div class="sum-row"><span>Subtotal</span><span>${CLP(t.regular)}</span></div>
-    ${t.discount ? `<div class="sum-row sum-row--promo"><span>Descuento por pack</span><span>−${CLP(t.discount)}</span></div>` : ''}
-    <div class="sum-row"><span>Envío</span><span>${t.shipping ? CLP(t.shipping) : 'Gratis'}</span></div>
-    <div class="sum-row sum-row--total"><span>Total</span><span>${CLP(t.total)}</span></div>`;
+    <div class="sum-row"><span>${qty} × ${CLP(PRODUCT.price)}</span><span>${CLP(regular)}</span></div>
+    ${off ? `<div class="sum-row sum-row--promo"><span>2 barras por $20.000</span><span>−${CLP(off)}</span></div>` : ''}
+    <div class="sum-row sum-row--total"><span>Total</span><span>${CLP(total)}</span></div>`;
 }
 
 function renderCartUI() {
-  const count = Cart.count();
-  document.querySelectorAll('[data-cart-count]').forEach(el => {
-    el.textContent = count;
-    el.hidden = count === 0;
-  });
+  const qty = Cart.qty();
+  document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = qty; el.hidden = qty === 0; });
 
-  const items = Cart.get();
   const drawerList = document.querySelector('#drawer-list');
   if (drawerList) {
-    drawerList.innerHTML = items.length
-      ? items.map(i => lineHTML(i)).join('')
-      : '<li class="empty">Tu canasta está vacía.<br>Elige una barra y vuelve aquí.</li>';
-    document.querySelector('#drawer-totals').innerHTML = items.length ? totalsHTML() : '';
-    document.querySelector('#drawer-go').classList.toggle('is-disabled', !items.length);
+    drawerList.innerHTML = qty ? lineHTML(qty) : '<li class="empty">Tu canasta está vacía.</li>';
+    document.querySelector('#drawer-totals').innerHTML = qty ? totalsHTML(qty) : '';
+    document.querySelector('#drawer-go').classList.toggle('is-disabled', !qty);
   }
-
   const page = document.querySelector('#cart-page');
   if (page) {
-    page.querySelector('#cart-lines').innerHTML = items.length
-      ? items.map(i => lineHTML(i, true)).join('')
+    page.querySelector('#cart-lines').innerHTML = qty
+      ? lineHTML(qty, true)
       : `<li class="empty empty--big">Tu canasta está vacía.<a class="btn" href="index.html#tienda">Ir a la tienda</a></li>`;
-    page.querySelector('#cart-totals').innerHTML = totalsHTML();
-    const t = Cart.totals();
-    const left = 30000 - t.subtotal;
-    page.querySelector('#ship-note').textContent = items.length
-      ? (left > 0 ? `Te faltan ${CLP(left)} para envío gratis.` : '¡Tienes envío gratis!')
-      : '';
-    page.querySelector('#ship-bar').style.width = Math.min(100, (t.subtotal / 30000) * 100) + '%';
+    page.querySelector('#cart-totals').innerHTML = totalsHTML(qty);
+    page.querySelector('[data-checkout]').disabled = !qty;
   }
 }
 
+/* ---------- Clicks globales ---------- */
 document.addEventListener('click', e => {
-  const q = e.target.closest('[data-qty]');
-  if (q) {
-    const item = Cart.get().find(i => i.key === q.dataset.qty);
-    if (item) Cart.setQty(item.key, item.qty + Number(q.dataset.d));
-  }
-  const r = e.target.closest('[data-remove]');
-  if (r) Cart.setQty(r.dataset.remove, 0);
-});
+  const d = e.target.closest('.qty [data-d]');
+  if (d) Cart.set(Cart.qty() + Number(d.dataset.d));
+  if (e.target.closest('[data-remove]')) Cart.set(0);
 
-/* ---------- Drawer ---------- */
-function openDrawer() { document.body.classList.add('drawer-open'); }
-function closeDrawer() { document.body.classList.remove('drawer-open'); }
-document.addEventListener('click', e => {
-  if (e.target.closest('[data-open-cart]')) { e.preventDefault(); openDrawer(); }
-  if (e.target.closest('[data-close-cart]')) closeDrawer();
+  if (e.target.closest('[data-open-cart]')) { e.preventDefault(); document.body.classList.add('drawer-open'); }
+  if (e.target.closest('[data-close-cart]')) document.body.classList.remove('drawer-open');
+
+  if (e.target.closest('[data-checkout]')) { e.preventDefault(); document.body.classList.add('lock-open'); }
+  if (e.target.classList.contains('lock-scrim') || e.target.closest('button[data-close-lock]')) document.body.classList.remove('lock-open');
+
+  const burger = e.target.closest('.burger');
+  if (burger) burger.setAttribute('aria-expanded', document.body.classList.toggle('menu-open'));
   if (e.target.closest('.nav__links a')) {
     document.body.classList.remove('menu-open');
     document.querySelector('.burger')?.setAttribute('aria-expanded', 'false');
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeLock(); } });
-
-/* ---------- Pago bloqueado ---------- */
-function openLock() { document.body.classList.add('lock-open'); }
-function closeLock() { document.body.classList.remove('lock-open'); }
-document.addEventListener('click', e => {
-  if (e.target.closest('[data-checkout]')) { e.preventDefault(); openLock(); }
-  if (e.target.closest('[data-close-lock]')) closeLock();
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.body.classList.remove('drawer-open', 'lock-open', 'menu-open');
 });
 
-/* ---------- Toast ---------- */
 function toast(msg) {
   let t = document.querySelector('.toast');
-  if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ---------- Tienda (index) ---------- */
+/* ---------- Tienda ---------- */
 function mountStore() {
   const grid = document.querySelector('#store-grid');
   if (!grid) return;
-
-  const p = PRODUCTS.original;
-  const packs = [1, 2, 3].map(n => ({ n, price: originalPrice(n), save: n * p.price - originalPrice(n) }));
+  const opts = [{ n: 1, label: '1 barra', price: 12000 }, { n: 2, label: '2 barras', price: 20000 }];
   let pick = 1;
 
   grid.innerHTML = `
     <article class="product reveal">
-      <div class="product__stage">${barSVG('round', { seed: 11 })}</div>
+      <div class="product__stage tilt-card">
+        <div class="product__glow"></div>
+        <div class="product__bar" data-bar></div>
+      </div>
       <div class="product__info">
-        <span class="card__tag">${p.tag}</span>
-        <h3>${p.name}</h3>
-        <p class="card__meta">${p.weight} · Borra de café y menta · Cabello graso o con caspa</p>
-        <p class="card__desc">${p.desc}</p>
-        <p class="packs__label">Elige tu pack (promo feria)</p>
+        <span class="card__tag">Shampoo sólido detox</span>
+        <h3>${PRODUCT.name}</h3>
+        <p class="card__meta">${PRODUCT.weight} · Borra de café y menta · Cabello graso o con caspa</p>
+        <p class="card__desc">${PRODUCT.desc}</p>
+        <p class="usage"><b>Uso:</b> aprox. una vez a la semana, según qué tan graso sea tu cabello.</p>
         <div class="packs" role="radiogroup" aria-label="Cantidad">
-          ${packs.map(k => `
-            <button role="radio" aria-checked="${k.n === 1}" class="pack ${k.n === 1 ? 'is-on' : ''}" data-pack="${k.n}">
-              <b>${k.n} ${k.n === 1 ? 'barra' : 'barras'}</b>
-              <span>${CLP(k.price)}</span>
-              <small>${k.save ? 'Ahorras ' + CLP(k.save) : 'Precio unitario'}</small>
+          ${opts.map(o => `
+            <button role="radio" aria-checked="${o.n === 1}" class="pack ${o.n === 1 ? 'is-on' : ''}" data-pack="${o.n}">
+              <b>${o.label}</b><span>${CLP(o.price)}</span>
             </button>`).join('')}
         </div>
         <div class="card__buy">
-          <span class="price" id="pack-price">${CLP(p.price)}</span>
-          <button class="btn" data-add="original">Agregar a la canasta</button>
+          <span class="price" id="pack-price">${CLP(12000)}</span>
+          <button class="btn magnetic" data-add>Agregar a la canasta</button>
         </div>
-        <p class="card__promo">Envío gratis desde $30.000</p>
       </div>
     </article>`;
 
@@ -262,43 +183,196 @@ function mountStore() {
     if (k) {
       pick = Number(k.dataset.pack);
       grid.querySelectorAll('.pack').forEach(b => { b.classList.toggle('is-on', b === k); b.setAttribute('aria-checked', b === k); });
-      grid.querySelector('#pack-price').textContent = CLP(originalPrice(pick));
+      const pr = grid.querySelector('#pack-price');
+      pr.classList.remove('flip'); void pr.offsetWidth; pr.classList.add('flip');
+      pr.textContent = CLP(priceFor(pick));
     }
     if (e.target.closest('[data-add]')) {
-      Cart.add('original', 'round', pick);
-      toast(`${pick} ${pick === 1 ? 'barra EcoBorra se agregó' : 'barras EcoBorra se agregaron'} a tu canasta`);
-      document.querySelectorAll('.cart-btn').forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
+      Cart.add(pick);
+      toast(pick === 1 ? 'EcoBorra se agregó a tu canasta' : '2 barras EcoBorra se agregaron a tu canasta');
+      flyToCart(grid.querySelector('.product__bar'));
     }
-  });
-
-  // Barras decorativas del hero y secciones
-  document.querySelectorAll('[data-bar]').forEach(el => {
-    el.innerHTML = barSVG(el.dataset.bar, { seed: Number(el.dataset.seed || 5) });
   });
 }
 
-/* ---------- Animaciones de scroll ---------- */
-function mountReveal() {
+/* Una barrita "vuela" hasta el ícono de la canasta */
+function flyToCart(from) {
+  const cart = document.querySelector('.cart-btn');
+  const bump = () => { cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump'); };
+  if (REDUCED || !from || !cart) return bump();
+  const a = from.getBoundingClientRect(), b = cart.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'flyer';
+  el.innerHTML = barSVG({ seed: 3, label: false });
+  Object.assign(el.style, { left: a.left + a.width / 2 - 40 + 'px', top: a.top + a.height / 2 - 40 + 'px' });
+  document.body.appendChild(el);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  el.animate([
+    { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+    { transform: `translate(${dx * .5}px, ${dy * .5 - 120}px) scale(.7) rotate(200deg)`, opacity: 1, offset: .5 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.15) rotate(400deg)`, opacity: .4 },
+  ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = () => { el.remove(); bump(); };
+}
+
+/* ---------- Animaciones ---------- */
+function splitHeadings() {
+  document.querySelectorAll('[data-split]').forEach(h => {
+    let i = 0;
+    const wrap = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(w => {
+            if (!w.trim()) { frag.append(w); return; }
+            const s = document.createElement('span');
+            s.className = 'w';
+            s.innerHTML = `<span style="--i:${i++}">${w}</span>`;
+            frag.append(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) wrap(n);
+      });
+    };
+    wrap(h);
+    h.classList.add('split');
+  });
+}
+
+function wordsOnScroll() {
+  const p = document.querySelector('[data-words]');
+  if (!p) return null;
+  p.innerHTML = p.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+  const spans = [...p.children];
+  return () => {
+    const r = p.getBoundingClientRect();
+    const prog = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
+    const lit = Math.round(prog * spans.length);
+    spans.forEach((s, i) => s.classList.toggle('lit', i < lit));
+  };
+}
+
+function scrolly() {
+  const sec = document.querySelector('.scrolly');
+  if (!sec) return null;
+  const bar = sec.querySelector('.scrolly__bar');
+  const slides = [...sec.querySelectorAll('.slide')];
+  const dots = [...sec.querySelectorAll('.dots i')];
+  const bg = sec.querySelector('.scrolly__bg');
+  const tones = ['#2f5c55', '#3d6b4f', '#4f7a55', '#6b5a3e'];
+  let last = -1;
+  return () => {
+    const r = sec.getBoundingClientRect();
+    const prog = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    bar.style.transform = `rotate(${prog * 420}deg) scale(${0.85 + Math.sin(prog * Math.PI) * 0.25})`;
+    const idx = Math.min(slides.length - 1, Math.floor(prog * slides.length));
+    if (idx !== last) {
+      slides.forEach((s, i) => s.classList.toggle('is-on', i === idx));
+      dots.forEach((d, i) => d.classList.toggle('is-on', i === idx));
+      bg.style.background = tones[idx];
+      last = idx;
+    }
+  };
+}
+
+function heroTilt() {
+  const vis = document.querySelector('.hero__visual');
+  if (!vis || REDUCED) return;
+  const tilt = vis.querySelector('.tilt');
+  window.addEventListener('pointermove', e => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    tilt.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg)`;
+    vis.style.setProperty('--mx', x);
+    vis.style.setProperty('--my', y);
+  }, { passive: true });
+}
+
+function cardTilt() {
+  if (REDUCED) return;
+  document.querySelectorAll('.tilt-card, .float-card').forEach(c => {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+    });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+}
+
+function magnetic() {
+  if (REDUCED || matchMedia('(hover: none)').matches) return;
+  document.querySelectorAll('.magnetic').forEach(b => {
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+}
+
+/* Partículas de borra que flotan en el hero */
+function grounds() {
+  const cv = document.querySelector('.grounds');
+  if (!cv || REDUCED) return;
+  const ctx = cv.getContext('2d');
+  let W, H, dots;
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = Array.from({ length: Math.round(W / 22) }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4,
+      vy: .15 + Math.random() * .45, vx: (Math.random() - .5) * .2, a: .15 + Math.random() * .35,
+    }));
+  };
+  const ro = new ResizeObserver(resize); ro.observe(cv);
+  let on = true;
+  new IntersectionObserver(([en]) => { on = en.isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cv);
+  function tick() {
+    if (!on) return;
+    ctx.clearRect(0, 0, W, H);
+    dots.forEach(d => {
+      d.y -= d.vy; d.x += d.vx + Math.sin(d.y / 60) * .15;
+      if (d.y < -5) { d.y = H + 5; d.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(90,52,29,${d.a})`; ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+}
+
+function mountMotion() {
+  splitHeadings();
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
   }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  document.querySelectorAll('.reveal, .split').forEach(el => io.observe(el));
 
-  const hero = document.querySelector('.hero__visual');
-  if (hero) {
-    window.addEventListener('scroll', () => {
-      const y = Math.min(window.scrollY, 700);
-      hero.style.setProperty('--py', y);
-    }, { passive: true });
-  }
-
+  const onScroll = [wordsOnScroll(), scrolly()].filter(Boolean);
   const nav = document.querySelector('.nav');
-  window.addEventListener('scroll', () => nav.classList.toggle('nav--solid', window.scrollY > 30), { passive: true });
+  const hero = document.querySelector('.hero__visual');
+  let ticking = false;
+  const run = () => {
+    ticking = false;
+    onScroll.forEach(f => f());
+    nav.classList.toggle('nav--solid', scrollY > 30);
+    if (hero) hero.style.setProperty('--py', Math.min(scrollY, 800));
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+  window.addEventListener('resize', run);
+  run();
+
+  heroTilt(); cardTilt(); magnetic(); grounds();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   mountStore();
+  document.querySelectorAll('[data-bar]').forEach((el, i) => { el.innerHTML = barSVG({ seed: 5 + i }); });
   renderCartUI();
-  mountReveal();
+  if (document.querySelector('.hero, .store')) mountMotion();
+  else {
+    const nav = document.querySelector('.nav');
+    if (nav) nav.classList.add('nav--solid');
+  }
 });
 window.addEventListener('storage', renderCartUI);
+}
